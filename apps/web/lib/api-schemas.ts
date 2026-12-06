@@ -92,6 +92,8 @@ const playlistSummarySchema = playlistSchema.extend({
     count: z.number().int().nonnegative(),
     bytes: z.number().nonnegative(),
   }),
+  /** Tracks a download attempt found to be streamed DRM-protected only. */
+  drmCount: z.number().int().nonnegative(),
 });
 export type PlaylistSummaryDto = z.infer<typeof playlistSummarySchema>;
 

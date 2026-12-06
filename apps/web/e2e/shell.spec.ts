@@ -67,6 +67,12 @@ test.describe("add playlist dialog", () => {
     await page.getByRole("button", { name: "Add playlist" }).click();
   });
 
+  test("opens with the URL field ready to type in", async ({ page }) => {
+    await expect(
+      page.getByRole("dialog", { name: "Add playlist" }).getByLabel("Playlist URL"),
+    ).toBeFocused();
+  });
+
   test("rejects a URL that is not a SoundCloud playlist", async ({ page }) => {
     const dialog = page.getByRole("dialog", { name: "Add playlist" });
     await dialog.getByLabel("Playlist URL").fill("https://example.com/not-soundcloud");

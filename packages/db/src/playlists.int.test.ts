@@ -262,6 +262,61 @@ describe("listPlaylists", () => {
     });
     expect(listed.find((row) => row.id !== playlistId)?.downloads).toEqual({ count: 0, bytes: 0 });
   });
+
+  it("counts the tracks whose latest job found them DRM-protected, once each", async () => {
+    const { playlistId } = await savePlaylistIngest(db, ingest());
+    const [twice, retried, other] = await Promise.all(
+      ["1", "2", "3"].map((soundcloudId) => trackIdFor(playlistId, soundcloudId)),
+    );
+    if (twice === undefined || retried === undefined || other === undefined) {
+      throw new Error("fixture tracks missing");
+    }
+    const drm = {
+      status: "MANUAL",
+      manualReason: "drm_protected",
+      manualLink: "https://soundcloud.com/fixture-artist/track",
+    } as const;
+    const runAt = async (createdAt: Date, values: { trackId: string; drm: boolean }[]) => {
+      const [run] = await db.insert(runs).values({ playlistId }).returning({ id: runs.id });
+      if (run === undefined) throw new Error("run insert returned no row");
+      await db.insert(jobs).values(
+        values.map((value) => ({
+          runId: run.id,
+          trackId: value.trackId,
+          createdAt,
+          ...(value.drm ? drm : { status: "SUCCEEDED" as const }),
+        })),
+      );
+    };
+    // Track 1 is DRM in both runs; track 2 was DRM, then downloaded; track 3 is manual
+    // for another reason.
+    await runAt(new Date("2026-10-01T10:00:00Z"), [
+      { trackId: twice, drm: true },
+      { trackId: retried, drm: true },
+    ]);
+    await runAt(new Date("2026-10-02T10:00:00Z"), [
+      { trackId: twice, drm: true },
+      { trackId: retried, drm: false },
+    ]);
+    const [run] = await db.insert(runs).values({ playlistId }).returning({ id: runs.id });
+    if (run === undefined) throw new Error("run insert returned no row");
+    await db.insert(jobs).values({
+      runId: run.id,
+      trackId: other,
+      status: "MANUAL",
+      manualReason: "dead_link",
+      manualLink: "https://soundcloud.com/fixture-artist/gone",
+    });
+    await savePlaylistIngest(
+      db,
+      ingest({ soundcloudUrl: "https://soundcloud.com/fixture-artist/sets/other", tracks: [] }),
+    );
+
+    const listed = await listPlaylists(db);
+
+    expect(listed.find((row) => row.id === playlistId)?.drmCount).toBe(1);
+    expect(listed.find((row) => row.id !== playlistId)?.drmCount).toBe(0);
+  });
 });
 
 describe("getPlaylistWithTracks", () => {

@@ -282,6 +282,8 @@ describe("GET /api/playlists", () => {
       ingestSource: "api_v2",
       trackCount: 6,
       counts: { native: 1, gate: 2, buy: 2, none: 1 },
+      downloads: { count: 0, bytes: 0 },
+      drmCount: 0,
     });
   });
 });

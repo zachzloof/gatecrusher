@@ -138,7 +138,7 @@ export function downloadProgress(tracks: readonly TrackDto[]): DownloadProgress 
   return progress;
 }
 
-/** "Downloaded 2 of 5 tracks · 1 in progress · 1 needs you". */
+/** "Downloaded 2 of 5 tracks, 1 in progress, 1 needs you". */
 export function progressSummary(progress: DownloadProgress): string {
   if (progress.total === 0) return "No tracks in this playlist.";
   const parts = [
@@ -150,7 +150,7 @@ export function progressSummary(progress: DownloadProgress): string {
   if (progress.manual > 0) parts.push(`${progress.manual} manual`);
   if (progress.failed > 0) parts.push(`${progress.failed} failed`);
   if (progress.cancelled > 0) parts.push(`${progress.cancelled} cancelled`);
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
 export interface FailureGroup {

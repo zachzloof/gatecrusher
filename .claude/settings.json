@@ -35,6 +35,13 @@
       "PowerShell(git switch -c *)",
       "PowerShell(git branch *)"
     ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./apps/*/.env)",
+      "Read(./apps/*/.env.local)",
+      "Read(./data/browser-profile/**)"
+    ],
     "ask": [
       "Bash(pnpm add *)",
       "Bash(pnpm * add *)",
@@ -48,13 +55,32 @@
       "PowerShell(pnpm publish *)",
       "PowerShell(docker compose down *)",
       "PowerShell(docker compose rm *)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.local)",
-      "Read(./apps/*/.env)",
-      "Read(./apps/*/.env.local)",
-      "Read(./data/browser-profile/**)"
     ]
+  },
+  "enabledPlugins": {
+    "impeccable@impeccable": true,
+    "stardust@adobe-skills": true,
+    "web-quality-skills@addy-web-quality-skills": true,
+    "chrome-devtools-mcp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "adobe-skills": {
+      "source": {
+        "source": "github",
+        "repo": "adobe/skills"
+      }
+    },
+    "addy-web-quality-skills": {
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/web-quality-skills"
+      }
+    }
   }
 }

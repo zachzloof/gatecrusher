@@ -7,6 +7,7 @@ import type {
   ListPlaylistsResponse,
   MyPlaylistsResponse,
   PlaylistDetailResponse,
+  PlaylistSummaryDto,
   SoundcloudAccountResponse,
   TrackDto,
 } from "../lib/api-schemas";
@@ -85,16 +86,15 @@ export const DETAIL: PlaylistDetailResponse = {
   tracks: TRACKS,
 };
 
-export const PLAYLISTS: ListPlaylistsResponse = {
-  playlists: [
-    {
-      ...DETAIL.playlist,
-      trackCount: 6,
-      counts: { native: 1, gate: 2, buy: 2, none: 1 },
-      downloads: { count: 1, bytes: 8_912_896 },
-    },
-  ],
+export const PLAYLIST_SUMMARY: PlaylistSummaryDto = {
+  ...DETAIL.playlist,
+  trackCount: 6,
+  counts: { native: 1, gate: 2, buy: 2, none: 1 },
+  downloads: { count: 1, bytes: 8_912_896 },
+  drmCount: 2,
 };
+
+export const PLAYLISTS: ListPlaylistsResponse = { playlists: [PLAYLIST_SUMMARY] };
 
 export const CONNECTED: SoundcloudAccountResponse = {
   connected: true,

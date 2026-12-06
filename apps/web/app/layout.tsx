@@ -1,19 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Courier_Prime } from "next/font/google";
 import type { ReactNode } from "react";
 import { Nav } from "@/components/nav";
 import { SystemStatusBanner } from "@/components/system-status-banner";
 import "./globals.css";
 
-const inter = Inter({
+// Archivo carries the UI and, at its wide end, the stamped headings: hence the width axis.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-inter",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+// Typewriter numerals and data, as on a typed white label.
+const courierPrime = Courier_Prime({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "700"],
+  variable: "--font-courier-prime",
   display: "swap",
 });
 
@@ -31,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${courierPrime.variable}`}>
       <body>
         <div className="flex min-h-dvh flex-col sm:flex-row">
           <Nav />

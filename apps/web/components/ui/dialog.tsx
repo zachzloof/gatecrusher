@@ -53,7 +53,7 @@ function DialogFooter({ className, ...props }: ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-base font-medium text-text", className)}
+      className={cn("text-base font-extrabold text-text font-stretch-semi-expanded", className)}
       {...props}
     />
   );

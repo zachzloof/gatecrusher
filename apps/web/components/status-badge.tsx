@@ -9,7 +9,7 @@ export type Status = TrackClassification | JobStatus;
 
 interface StatusStyle {
   label: string;
-  /** Colour of the dot. The label always carries the meaning as text. */
+  /** Colour of the swatch. The label always carries the meaning as text. */
   dot: string;
   text: string;
   /** The running indicator and the Needs-you pulse are the only looping animations. */
@@ -20,7 +20,7 @@ const STATUS_STYLES: Record<Status, StatusStyle> = {
   native: { label: "Native", dot: "bg-text", text: "text-text" },
   gate: { label: "Gate", dot: "bg-info", text: "text-text" },
   buy: { label: "Buy", dot: "bg-warn", text: "text-warn" },
-  // Faint is below body-text contrast, so only the dot uses it.
+  // Faint is below body-text contrast, so only the swatch uses it.
   none: { label: "No download", dot: "bg-text-faint", text: "text-text-muted" },
 
   QUEUED: { label: "Queued", dot: "bg-text-muted", text: "text-text-muted" },
@@ -56,7 +56,8 @@ export function StatusBadge({ status, detail, className }: StatusBadgeProps) {
       <span
         aria-hidden="true"
         className={cn(
-          "size-1.5 shrink-0 rounded-full",
+          // A square of label stock, not a dot: round is kept for records.
+          "size-1.5 shrink-0",
           style.dot,
           style.pulse === true && "animate-pulse",
         )}
@@ -64,7 +65,7 @@ export function StatusBadge({ status, detail, className }: StatusBadgeProps) {
       <span className="min-w-0 truncate">
         {style.label}
         {detail !== undefined && detail !== null && detail !== "" && (
-          <span className="font-mono text-xs text-text-muted">{` · ${detail}`}</span>
+          <span className="ml-1 font-mono text-xs text-text-muted">{` ${detail}`}</span>
         )}
       </span>
     </span>

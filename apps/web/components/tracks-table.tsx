@@ -59,7 +59,7 @@ function SortHead({ label, sortKey, sort, onSort, className }: SortHeadProps) {
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          "inline-flex items-center gap-1 rounded-control tracking-label uppercase transition-colors duration-150 ease-out hover:text-text",
+          "type-label inline-flex items-center gap-1 rounded-control transition-colors duration-150 ease-out hover:text-text",
           active && "text-text",
         )}
       >
@@ -251,7 +251,7 @@ export function TracksTable({ tracks, selected, onSelectedChange }: TracksTableP
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-13 transition-colors duration-150 ease-out",
               filter === option
-                ? "border-border bg-surface-2 text-text"
+                ? "border-border-strong bg-surface-2 text-text"
                 : "border-transparent text-text-muted hover:bg-surface-2 hover:text-text",
             )}
           >
@@ -352,12 +352,12 @@ export function TracksTable({ tracks, selected, onSelectedChange }: TracksTableP
                     {track.artist}
                     {/* The classification, gate and duration columns fold into this line
                         as each of them drops out. */}
-                    <span className="md:hidden">{` · ${statusLabel(track.classification)}`}</span>
+                    <span className="ml-2 md:hidden">{` ${statusLabel(track.classification)}`}</span>
                     <span className="font-mono tabular-nums">
                       {track.gatePlatform !== null && (
-                        <span className="lg:hidden">{` · ${track.gatePlatform}`}</span>
+                        <span className="ml-2 lg:hidden">{` ${track.gatePlatform}`}</span>
                       )}
-                      <span className="md:hidden">{` · ${formatDuration(track.durationMs)}`}</span>
+                      <span className="ml-2 md:hidden">{` ${formatDuration(track.durationMs)}`}</span>
                     </span>
                   </div>
                   <Reason track={track} />

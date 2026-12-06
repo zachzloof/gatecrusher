@@ -134,12 +134,12 @@ export function SoundcloudAccountPanel() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-border bg-surface-1 px-4 py-3">
           {state.data.connected ? (
             <>
-              <p className="flex min-w-0 flex-1 items-center gap-2 text-13 text-text">
+              <p className="flex min-w-0 flex-1 basis-full items-center gap-2 text-13 text-text sm:basis-0">
                 <CircleCheck className="size-4 shrink-0 text-ok" aria-hidden="true" />
                 <span className="min-w-0">
                   Connected as <span className="font-medium">{state.data.username}</span>
                   <span className="text-text-muted">
-                    {" · checked "}
+                    {", checked "}
                     <time dateTime={state.data.verifiedAt}>
                       {new Date(state.data.verifiedAt).toLocaleString()}
                     </time>

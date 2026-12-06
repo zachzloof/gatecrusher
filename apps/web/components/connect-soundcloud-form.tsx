@@ -60,7 +60,7 @@ function ConnectedPanel({ account }: { account: Connected }) {
         <span className="min-w-0">
           Connected as <span className="font-medium">{account.username}</span>
           <span className="text-text-muted">
-            {" · since "}
+            {", since "}
             <time dateTime={account.connectedAt}>
               {new Date(account.connectedAt).toLocaleDateString()}
             </time>

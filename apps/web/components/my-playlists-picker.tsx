@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Music, Search } from "lucide-react";
+import { Lock, Search } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { ErrorState } from "@/components/data-states";
@@ -29,17 +29,18 @@ function matches(playlist: MyPlaylistDto, query: string): boolean {
   return query.split(/\s+/).every((word) => haystack.includes(word));
 }
 
-/** A square cover, or a placeholder of the same size when the playlist has none. */
+/**
+ * A square cover: here a playlist is picked by its sleeve, where the lists show the record.
+ * Without artwork it is a plain sleeve of the same size.
+ */
 function Cover({ url, busy }: { url: string | null; busy: boolean }) {
   const src = safeHref(url);
   return (
     <span className="relative block aspect-square w-full overflow-hidden rounded-control bg-surface-2">
       {src === undefined ? (
-        <span
-          aria-hidden="true"
-          className="flex size-full items-center justify-center text-text-faint"
-        >
-          <Music className="size-8" />
+        // No artwork: a plain sleeve with a blank white label in it.
+        <span aria-hidden="true" className="flex size-full items-center justify-center">
+          <span className="disc-blank size-3/5 rounded-full ring-1 ring-border-strong" />
         </span>
       ) : (
         // A plain <img>: remote SoundCloud CDN covers that next/image would have to
@@ -113,7 +114,14 @@ function PlaylistTile({
             {playlist.isPrivate && (
               <Lock aria-hidden="true" className="size-3 shrink-0 text-text-faint" />
             )}
-            <span className="truncate">{meta.join(" · ")}</span>
+            <span className="truncate">
+              {meta.map((part, index) => (
+                <span key={part} className={index > 0 ? "ml-2" : undefined}>
+                  {index > 0 && " "}
+                  {part}
+                </span>
+              ))}
+            </span>
           </span>
         </span>
       </button>

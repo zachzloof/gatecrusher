@@ -19,6 +19,18 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
 }
 
+const countFormat = new Intl.NumberFormat("en-US");
+
+/** `1,043`: a whole number with thousands grouped. */
+export function formatCount(count: number): string {
+  return countFormat.format(count);
+}
+
+/** `1 track`, `1,043 tracks`. */
+export function countOf(count: number, singular: string, plural = `${singular}s`): string {
+  return `${formatCount(count)} ${count === 1 ? singular : plural}`;
+}
+
 /** Shortens long text in the middle, keeping both ends readable: `hypeddit.com/tr…/abc123`. */
 export function middleTruncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;

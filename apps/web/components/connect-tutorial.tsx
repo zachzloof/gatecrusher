@@ -25,7 +25,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
     <li className="grid grid-cols-[1.75rem_1fr] gap-x-3 px-4 py-3">
       <span
         aria-hidden="true"
-        className="flex size-6 items-center justify-center rounded-full border border-border font-mono text-xs text-text-muted tabular-nums"
+        className="flex size-6 items-center justify-center rounded-control border border-border-strong font-mono text-xs text-text-muted tabular-nums"
       >
         {number}
       </span>
@@ -43,14 +43,14 @@ function CookieRowExample() {
     <figure className="mt-1">
       <div className="overflow-x-auto rounded-control border border-border bg-bg">
         <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-xs">
-          <span className="text-text-faint">Filter</span>
+          <span className="text-text-muted">Filter</span>
           <span className="rounded-control border border-border bg-surface-2 px-2 py-px text-text">
             oauth_token
           </span>
         </div>
         <table className="w-full font-mono text-xs">
           <thead>
-            <tr className="border-b border-border text-left text-text-faint">
+            <tr className="border-b border-border text-left text-text-muted">
               <th scope="col" className="px-3 py-1.5 font-normal">
                 Name
               </th>

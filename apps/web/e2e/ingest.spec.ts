@@ -73,10 +73,18 @@ test("the playlists page lists playlists and opens one", async ({ page }) => {
   await fakeApi(page, { playlists: PLAYLISTS, detail: DETAIL });
   await page.goto("/playlists");
 
-  const row = page.getByRole("list", { name: "Playlists" }).getByRole("link");
-  await expect(row).toContainText("Fixture Crate");
-  await expect(row).toContainText("6 tracks");
-  await row.click();
+  const row = page.getByRole("table", { name: "Playlists" }).getByRole("row").filter({
+    hasText: "Fixture Crate",
+  });
+  // Tracks, On disk, DRM: all three, at every width.
+  await expect(row.getByRole("cell")).toHaveText([/Fixture Crate/, /^6/, /^1/, /^2/, /.*/]);
+  for (const count of await row.getByRole("cell").filter({ hasText: /^\d/ }).all()) {
+    await expect(count).toBeVisible();
+  }
+  await expect(page.getByText("1 playlist 6 tracks 1 on disk (8.9 MB)")).toBeVisible();
+
+  // The link's name is the title alone, and it is the whole row.
+  await row.getByRole("link", { name: "Fixture Crate", exact: true }).click();
 
   await expect(page).toHaveURL(new RegExp(`/playlists/${PLAYLIST_ID}$`));
   await expect(trackRows(page)).toHaveCount(6);
@@ -163,7 +171,7 @@ test.describe("error states", () => {
 
     await fakeApi(page, { playlists: PLAYLISTS });
     await alert.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("list", { name: "Playlists" })).toContainText("Fixture Crate");
+    await expect(page.getByRole("table", { name: "Playlists" })).toContainText("Fixture Crate");
   });
 
   test("an unknown playlist says it is not in Gatecrusher", async ({ page }) => {

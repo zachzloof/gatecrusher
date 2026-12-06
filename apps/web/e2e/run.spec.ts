@@ -224,7 +224,7 @@ test("manual and failed tracks say why", async ({ page }) => {
   await expect(trackRows(page).first()).toContainText("Manual");
   await expect(trackRows(page).first()).toContainText("dead link");
   await expect(trackRows(page).last()).toContainText("Failed");
-  await expect(runBar(page)).toContainText("Downloaded 0 of 7 tracks · 1 manual · 1 failed");
+  await expect(runBar(page)).toContainText("Downloaded 0 of 7 tracks, 1 manual, 1 failed");
   // Both can be run again.
   await expect(runButton(page)).toBeEnabled();
 });

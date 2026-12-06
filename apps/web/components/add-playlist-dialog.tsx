@@ -17,13 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  addPlaylistRequestSchema,
-  addPlaylistResponseSchema,
-  apiErrorSchema,
-  type AddPlaylistResponse,
-  type MyPlaylistDto,
-} from "@/lib/api-schemas";
+import { addedPlaylistPath, submitPlaylist } from "@/lib/add-playlist";
+import { addPlaylistRequestSchema, type MyPlaylistDto } from "@/lib/api-schemas";
 import { cn } from "@/lib/utils";
 
 /** Where the playlist comes from: a pasted URL, or the connected account's library. */
@@ -40,41 +35,22 @@ type Outcome =
   | { kind: "submitting"; playlistId: string | null }
   | { kind: "error"; message: string };
 
-type SubmitResult = { ok: true; playlist: AddPlaylistResponse } | { ok: false; message: string };
-
-async function submitPlaylist(url: string): Promise<SubmitResult> {
-  try {
-    const response = await fetch("/api/playlists", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
-    const body: unknown = await response.json();
-
-    if (response.ok) {
-      const added = addPlaylistResponseSchema.safeParse(body);
-      if (added.success) return { ok: true, playlist: added.data };
-    } else {
-      const failure = apiErrorSchema.safeParse(body);
-      if (failure.success) return { ok: false, message: failure.data.error.message };
-    }
-    return { ok: false, message: "The server sent an unexpected response. Try again." };
-  } catch {
-    // fetch rejected or the body was not JSON: the server is not reachable.
-    return {
-      ok: false,
-      message: "Could not reach the server. Check it is running, then try again.",
-    };
-  }
+interface AddPlaylistDialogProps {
+  /**
+   * How loud the button that opens the dialog is. A view has one primary action, so the
+   * empty Playlists page, whose paste field is that action, asks for the quiet one.
+   */
+  triggerVariant?: "primary" | "secondary";
 }
 
-export function AddPlaylistDialog() {
+export function AddPlaylistDialog({ triggerVariant = "primary" }: AddPlaylistDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<Source>("url");
   const [url, setUrl] = useState("");
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const messageId = useId();
 
   // Bumped when the dialog closes, so an answer that arrives afterwards is ignored.
@@ -109,9 +85,7 @@ export function AddPlaylistDialog() {
       setOutcome({ kind: "error", message: result.message });
       return;
     }
-    const { playlistId: id, unavailableCount } = result.playlist;
-    const query = unavailableCount > 0 ? `?skipped=${unavailableCount}` : "";
-    router.push(`/playlists/${id}${query}`);
+    router.push(addedPlaylistPath(result.playlist));
     handleOpenChange(false);
   }
 
@@ -153,12 +127,19 @@ export function AddPlaylistDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="primary">
+        <Button variant={triggerVariant}>
           <Plus aria-hidden="true" />
           Add playlist
         </Button>
       </DialogTrigger>
       <DialogContent
+        // The dialog opens on the URL source, and pasting is why it was opened: start in
+        // the field, not on the source switch above it.
+        onOpenAutoFocus={(event) => {
+          if (inputRef.current === null) return;
+          event.preventDefault();
+          inputRef.current.focus();
+        }}
         className={cn(
           "transition-[max-width] duration-150 ease-out",
           source === "mine" && "sm:max-w-2xl",
@@ -184,7 +165,7 @@ export function AddPlaylistDialog() {
               className={cn(
                 "inline-flex h-8 items-center rounded-control border px-2.5 text-13 transition-colors duration-150 ease-out disabled:pointer-events-none",
                 source === option.value
-                  ? "border-border bg-surface-2 text-text"
+                  ? "border-border-strong bg-surface-2 text-text"
                   : "border-transparent text-text-muted hover:bg-surface-2 hover:text-text",
               )}
             >
@@ -198,6 +179,7 @@ export function AddPlaylistDialog() {
             <div className="grid gap-2">
               <Label htmlFor={inputId}>Playlist URL</Label>
               <Input
+                ref={inputRef}
                 id={inputId}
                 name="url"
                 type="url"

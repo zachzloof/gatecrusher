@@ -15,7 +15,14 @@ describe("formatBytes", () => {
     expect(formatBytes(bytes)).toBe(text);
   });
 });
-import { displayUrl, formatDuration, middleTruncate, safeHref } from "./format";
+import {
+  countOf,
+  displayUrl,
+  formatCount,
+  formatDuration,
+  middleTruncate,
+  safeHref,
+} from "./format";
 
 describe("formatDuration", () => {
   it.each([
@@ -67,4 +74,19 @@ describe("safeHref", () => {
       expect(safeHref(value)).toBeUndefined();
     },
   );
+});
+
+describe("formatCount and countOf", () => {
+  it("groups thousands", () => {
+    expect(formatCount(0)).toBe("0");
+    expect(formatCount(999)).toBe("999");
+    expect(formatCount(1_043)).toBe("1,043");
+    expect(formatCount(1_254_000)).toBe("1,254,000");
+  });
+
+  it("picks the singular for exactly one", () => {
+    expect(countOf(1, "track")).toBe("1 track");
+    expect(countOf(0, "track")).toBe("0 tracks");
+    expect(countOf(1_043, "track")).toBe("1,043 tracks");
+  });
 });

@@ -77,7 +77,7 @@ export default function SettingsPage() {
                 {doc.description}
               </span>
               <span className="col-span-2 text-xs text-text-muted lg:col-span-1">
-                {doc.required ? "Required" : "Optional"} · {doc.usedBy.join(" + ")}
+                {doc.required ? "Required" : "Optional"} for {doc.usedBy.join(" + ")}
               </span>
             </li>
           ))}

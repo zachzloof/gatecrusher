@@ -154,15 +154,35 @@ export interface PlaylistWithCounts extends PlaylistRow {
   counts: ClassificationCounts;
   /** Its verified downloads: what deleting the playlist removes from disk. */
   downloads: { count: number; bytes: number };
+  /**
+   * Tracks whose most recent job found SoundCloud only streams them DRM-protected. Known
+   * only once a download was tried: nothing at ingest says so.
+   */
+  drmCount: number;
 }
 
 function emptyCounts(): ClassificationCounts {
   return { native: 0, gate: 0, buy: 0, none: 0 };
 }
 
-/** Every playlist, most recently ingested first, with its tracks counted per classification. */
+/**
+ * Every playlist, most recently ingested first, with its tracks counted per classification,
+ * its verified downloads totalled and its DRM-protected tracks counted.
+ */
 export async function listPlaylists(db: Database): Promise<PlaylistWithCounts[]> {
-  const [rows, grouped, downloaded] = await Promise.all([
+  // Each track's most recent job, picked the way `getPlaylistTrackStates` picks it, so a
+  // track that ran twice is counted once and a later job replaces an earlier verdict.
+  const latestJobs = db
+    .selectDistinctOn([jobs.trackId], {
+      trackId: jobs.trackId,
+      status: jobs.status,
+      manualReason: jobs.manualReason,
+    })
+    .from(jobs)
+    .orderBy(jobs.trackId, desc(jobs.createdAt), desc(jobs.id))
+    .as("latest_jobs");
+
+  const [rows, grouped, downloaded, drm] = await Promise.all([
     db
       .select()
       .from(playlists)
@@ -184,10 +204,17 @@ export async function listPlaylists(db: Database): Promise<PlaylistWithCounts[]>
       .from(downloads)
       .innerJoin(tracks, eq(downloads.trackId, tracks.id))
       .groupBy(tracks.playlistId),
+    db
+      .select({ playlistId: tracks.playlistId, count: sql<number>`count(*)::int` })
+      .from(latestJobs)
+      .innerJoin(tracks, eq(latestJobs.trackId, tracks.id))
+      .where(and(eq(latestJobs.status, "MANUAL"), eq(latestJobs.manualReason, "drm_protected")))
+      .groupBy(tracks.playlistId),
   ]);
   const downloadsByPlaylist = new Map(
     downloaded.map((row) => [row.playlistId, { count: row.count, bytes: row.bytes }]),
   );
+  const drmByPlaylist = new Map(drm.map((row) => [row.playlistId, row.count]));
 
   const countsByPlaylist = new Map<string, ClassificationCounts>();
   for (const group of grouped) {
@@ -203,6 +230,7 @@ export async function listPlaylists(db: Database): Promise<PlaylistWithCounts[]>
       counts,
       trackCount: counts.native + counts.gate + counts.buy + counts.none,
       downloads: downloadsByPlaylist.get(row.id) ?? { count: 0, bytes: 0 },
+      drmCount: drmByPlaylist.get(row.id) ?? 0,
     };
   });
 }

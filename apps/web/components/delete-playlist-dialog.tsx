@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,13 +61,23 @@ interface DeletePlaylistDialogProps {
   playlist: PlaylistSummaryDto;
   /** Called after the playlist is gone, with what was removed. */
   onDeleted: (removed: DeletePlaylistResponse) => void;
+  /**
+   * Where focus goes once the playlist is deleted. The button that opened the dialog
+   * leaves the page with its row, so focus cannot go back to it.
+   */
+  focusAfterDelete: RefObject<HTMLElement | null>;
 }
 
-export function DeletePlaylistDialog({ playlist, onDeleted }: DeletePlaylistDialogProps) {
+export function DeletePlaylistDialog({
+  playlist,
+  onDeleted,
+  focusAfterDelete,
+}: DeletePlaylistDialogProps) {
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   // Bumped when the dialog closes, so an answer that arrives afterwards is ignored.
   const session = useRef(0);
+  const deleted = useRef(false);
   const deleting = outcome.kind === "deleting";
 
   function handleOpenChange(next: boolean): void {
@@ -90,6 +100,7 @@ export function DeletePlaylistDialog({ playlist, onDeleted }: DeletePlaylistDial
       setOutcome({ kind: "error", message: result.message });
       return;
     }
+    deleted.current = true;
     setOutcome({ kind: "idle" });
     setOpen(false);
     onDeleted(result.removed);
@@ -103,16 +114,22 @@ export function DeletePlaylistDialog({ playlist, onDeleted }: DeletePlaylistDial
           size="icon"
           aria-label={`Delete ${playlist.title}`}
           title="Delete playlist"
-          className="hover:text-danger"
+          className="relative z-10 hover:text-danger"
         >
           <Trash2 aria-hidden="true" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          if (!deleted.current) return;
+          event.preventDefault();
+          focusAfterDelete.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="break-words">{`Delete ${playlist.title}?`}</DialogTitle>
           <DialogDescription>
-            The playlist and its download history leave Gatecrusher.{" "}
+            Removes the playlist and its download history from Gatecrusher.{" "}
             {filesSentence(playlist.downloads)} This cannot be undone.
           </DialogDescription>
         </DialogHeader>
@@ -127,7 +144,8 @@ export function DeletePlaylistDialog({ playlist, onDeleted }: DeletePlaylistDial
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="ghost" disabled={deleting}>
+            {/* Bordered, so the safe choice is not the quieter one when the two stack. */}
+            <Button variant="secondary" disabled={deleting}>
               Keep it
             </Button>
           </DialogClose>

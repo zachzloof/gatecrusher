@@ -53,7 +53,8 @@ export function RowsSkeleton({ rows = 8, label, className }: RowsSkeletonProps) 
           key={index}
           className="flex h-9 items-center gap-3 border-b border-border px-3 last:border-b-0"
         >
-          <div className="size-8 shrink-0 rounded-control bg-surface-2" />
+          {/* Round: the real row has a record here. */}
+          <div className="size-8 shrink-0 rounded-full bg-surface-2" />
           <div className="h-3 w-2/5 rounded-control bg-surface-2" />
           <div className="ml-auto h-3 w-16 rounded-control bg-surface-2" />
         </div>

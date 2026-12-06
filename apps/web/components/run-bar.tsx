@@ -92,7 +92,7 @@ function ProgressTrack({ progress, summary }: { progress: DownloadProgress; summ
       aria-valuemax={progress.total}
       aria-valuenow={settled}
       aria-valuetext={summary}
-      className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+      className="flex h-1.5 w-full overflow-hidden bg-surface-2"
     >
       {progress.total > 0 &&
         SEGMENTS.map(({ key, className }) =>
@@ -120,15 +120,12 @@ function Failures({ tracks }: { tracks: readonly TrackDto[] }) {
   const hidden = groups.length - SHOWN_FAILURE_GROUPS;
   return (
     <div className="basis-full border-t border-border pt-2">
-      <p
-        aria-hidden="true"
-        className="mb-1 text-xs font-medium tracking-label text-text-muted uppercase"
-      >
+      <p aria-hidden="true" className="type-label mb-1 text-label text-text-muted">
         Why tracks failed
       </p>
       <ul aria-label="Why tracks failed" className="grid gap-1 text-13">
         {groups.slice(0, SHOWN_FAILURE_GROUPS).map((group) => (
-          <li key={group.message} className="flex gap-2 border-l-2 border-l-danger pl-2">
+          <li key={group.message} className="flex gap-2">
             <span className="shrink-0 font-mono text-xs leading-5 text-danger tabular-nums">
               {`${group.count}×`}
             </span>
@@ -180,12 +177,12 @@ function ZipButton({
     return (
       <Button disabled>
         <FolderArchive aria-hidden="true" />
-        {ticked ? "Download zip · nothing ticked is downloaded" : "Download zip"}
+        {ticked ? "Download zip (nothing ticked is downloaded)" : "Download zip"}
       </Button>
     );
   }
   const action = `/api/playlists/${encodeURIComponent(playlistId)}/archive`;
-  const label = `Download zip · ${count}, ${formatBytes(bytes)}`;
+  const label = `Download zip (${count}, ${formatBytes(bytes)})`;
   if (!ticked) {
     return (
       <Button asChild>
@@ -262,7 +259,7 @@ export function RunBar({ playlistId, tracks, selected, onChanged, downloadsFolde
           </Button>
         )}
       </div>
-      <div className="grid min-w-0 flex-1 basis-full gap-1.5 text-13 sm:basis-0">
+      <div className="grid min-w-0 flex-1 basis-full gap-1.5 text-13 sm:basis-64">
         <ProgressTrack progress={progress} summary={summary} />
         <p aria-live="polite" className="font-mono text-xs leading-5 text-text-muted tabular-nums">
           {summary}

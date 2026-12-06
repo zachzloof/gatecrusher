@@ -8,9 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** The single primary action in a view. */
-        primary: "bg-accent text-bg hover:bg-accent/90",
-        secondary: "border border-border bg-surface-2 text-text hover:bg-surface-1",
+        /** The single primary action in a view: a paper label on the black. */
+        // font-bold is spelled out: the base font-medium would otherwise outrank type-label's weight.
+        primary: "type-label bg-text text-xs font-bold text-bg hover:bg-text/85",
+        secondary: "border border-border-strong bg-surface-2 text-text hover:bg-surface-1",
         ghost: "text-text-muted hover:bg-surface-2 hover:text-text",
         "danger-ghost": "text-danger hover:bg-surface-2",
       },

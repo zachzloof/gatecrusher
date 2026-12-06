@@ -41,7 +41,7 @@ function TableHead({ className, ...props }: ComponentProps<"th">) {
     <th
       scope="col"
       className={cn(
-        "sticky top-0 z-10 h-9 border-b border-border bg-surface-1 px-2 text-label font-medium tracking-label text-text-muted uppercase first:rounded-tl-panel first:pl-3 last:rounded-tr-panel last:pr-3",
+        "sticky top-0 z-10 h-9 border-b border-border bg-surface-1 px-2 type-label text-label text-text-muted first:rounded-tl-panel first:pl-3 last:rounded-tr-panel last:pr-3",
         className,
       )}
       {...props}

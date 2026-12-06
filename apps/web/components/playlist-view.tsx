@@ -25,7 +25,7 @@ function BackLink() {
   return (
     <Link
       href="/playlists"
-      className="mb-3 inline-flex items-center gap-1.5 text-13 text-text-muted transition-colors duration-150 ease-out hover:text-text"
+      className="mb-3 flex w-fit items-center gap-1.5 text-13 text-text-muted transition-colors duration-150 ease-out hover:text-text"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
       Playlists
@@ -37,12 +37,15 @@ function PlaylistHeader({ playlist, trackCount }: { playlist: PlaylistDto; track
   return (
     <header className="mb-4">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <h1 className="min-w-0 text-xl font-semibold break-words text-text">{playlist.title}</h1>
+        {/* A playlist's own name keeps its own capitals: wide and heavy, but not stamped. */}
+        <h1 className="min-w-0 text-xl font-extrabold text-balance break-words text-text font-stretch-semi-expanded">
+          {playlist.title}
+        </h1>
         <a
           href={safeHref(playlist.soundcloudUrl)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface-2 px-2.5 text-13 text-text transition-colors duration-150 ease-out hover:bg-surface-1"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-border-strong bg-surface-2 px-2.5 text-13 text-text transition-colors duration-150 ease-out hover:bg-surface-1"
         >
           Open on SoundCloud
           <ExternalLink className="size-4" aria-hidden="true" />

@@ -147,6 +147,7 @@ export function handleListPlaylists(deps: HandlerDeps): Promise<Response> {
           trackCount: row.trackCount,
           counts: row.counts,
           downloads: row.downloads,
+          drmCount: row.drmCount,
         })),
       }),
       { headers: NO_STORE },

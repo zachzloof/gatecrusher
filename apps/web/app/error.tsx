@@ -10,7 +10,7 @@ interface ErrorPageProps {
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   return (
     <div role="alert" className="rounded-panel border border-border bg-surface-1 p-5">
-      <h1 className="text-xl font-semibold text-text">This page failed to load</h1>
+      <h1 className="type-stamp text-xl text-text">This page failed to load</h1>
       <p className="mt-1 text-13 text-text-muted">
         Something went wrong while rendering it. Try again; if it keeps failing, check the web
         server log.

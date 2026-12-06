@@ -137,7 +137,7 @@ describe("downloadProgress and progressSummary", () => {
       cancelled: 1,
     });
     expect(progressSummary(progress)).toBe(
-      "Downloaded 1 of 10 tracks · 3 in progress · 1 needs you · 1 manual · 1 failed · 1 cancelled",
+      "Downloaded 1 of 10 tracks, 3 in progress, 1 needs you, 1 manual, 1 failed, 1 cancelled",
     );
   });
 
@@ -154,7 +154,7 @@ describe("downloadProgress and progressSummary", () => {
       track({ job: job({ status: "WAITING_FOR_HUMAN", needsHuman }) }),
     ];
 
-    expect(progressSummary(downloadProgress(two))).toBe("Downloaded 0 of 2 tracks · 2 need you");
+    expect(progressSummary(downloadProgress(two))).toBe("Downloaded 0 of 2 tracks, 2 need you");
   });
 });
 
